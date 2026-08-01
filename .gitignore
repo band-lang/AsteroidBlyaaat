@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+impact_zones.png
+.pytest_cache/
