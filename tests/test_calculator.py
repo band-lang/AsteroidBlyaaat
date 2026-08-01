@@ -138,3 +138,22 @@ def test_atmospheric_filtering_disintegration():
     )
     results = calculate_impact(inputs)
     assert results.skipped_atmosphere or results.disintegrated_in_atmosphere
+
+def test_small_impactor_destruction_radius():
+    """
+    Test the destruction radius correction for small impactors (diameter < 100m).
+    Given: diameter=50 m, speed=25 km/s, density=stone, angle=90, surface=land.
+    Assert that the complete destruction radius is within approximately 15-30 km.
+    """
+    inputs = MeteoriteInput(
+        diameter=50.0,
+        speed=25.0,
+        density=3000.0,
+        angle=90.0,
+        surface=SurfaceType.LAND,
+        distance=100.0
+    )
+    results = calculate_impact(inputs)
+    # 15 km to 30 km is 15000 to 30000 meters.
+    assert 15000.0 <= results.radius_destroy <= 30000.0, \
+        f"Destruction radius {results.radius_destroy} is not between 15km and 30km."

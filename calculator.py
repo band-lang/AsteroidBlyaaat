@@ -80,10 +80,14 @@ def calculate_impact(inputs: MeteoriteInput) -> ImpactResults:
         res.crater_depth = d_crater / 6.0
 
     # 5. Destruction Radii
-    # Complete destruction: R_destroy = 0.5 * E^(1/3) (with E in Joules as before? Prompt specified R_destroy = 0.5 * E^(1/3) but wait)
-    # Let's clarify, if energy is huge (Joules), 0.5*E^(1/3) might be small.
-    # Let me re-read the prompt. "R_destroy = 0.5 * E^(1/3)". Let's assume E is in Joules.
-    res.radius_destroy = 0.5 * (energy_joules ** (1.0/3.0))
+    # Use a hybrid approach for the complete destruction radius:
+    # - If diameter < 100 meters: R_destroy (km) = 0.2 * E(kt)^(1/2). Multiply by 1000 for meters.
+    # - If diameter >= 100 meters: R_destroy (m) = 0.5 * E(J)^(1/3).
+    if inputs.diameter < 100.0:
+        res.radius_destroy = (0.2 * (energy_kilotons ** 0.5)) * 1000.0
+    else:
+        res.radius_destroy = 0.5 * (energy_joules ** (1.0/3.0))
+
     res.radius_windows = 2.0 * res.radius_destroy
     res.radius_burn = (0.8 * (energy_joules ** 0.5)) / (1.0 + 0.01 * (energy_joules ** 0.25))
 
