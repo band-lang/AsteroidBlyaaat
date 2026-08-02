@@ -89,7 +89,11 @@ def calculate_impact(inputs: MeteoriteInput) -> ImpactResults:
         res.radius_destroy = 0.5 * (energy_joules ** (1.0/3.0))
 
     res.radius_windows = 2.0 * res.radius_destroy
-    res.radius_burn = (0.8 * (energy_joules ** 0.5)) / (1.0 + 0.01 * (energy_joules ** 0.25))
+    
+    if inputs.diameter < 100.0:
+        res.radius_burn = (0.3 * (energy_kilotons ** 0.5)) * 1000.0
+    else:
+        res.radius_burn = (0.8 * (energy_joules ** 0.5)) / (1.0 + 0.01 * (energy_joules ** 0.25))
 
     # 6. Tsunami (Water only)
     if inputs.surface == SurfaceType.WATER:
